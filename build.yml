@@ -1,0 +1,32 @@
+# À placer dans un dépôt GitHub au chemin : .github/workflows/build.yml
+# (à côté du fichier Loupe.py, à la racine du dépôt)
+
+name: Construire Loupe.exe (32 bits)
+
+on:
+  workflow_dispatch:   # lancement manuel depuis l'onglet Actions
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Python 32 bits
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: x86
+
+      - name: Installer les dépendances
+        run: python -m pip install --upgrade pip pillow pyinstaller
+
+      - name: Créer Loupe.exe
+        run: pyinstaller --onefile --noconsole --name Loupe Loupe.py
+
+      - name: Publier le fichier exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: Loupe-32bit
+          path: dist/Loupe.exe
